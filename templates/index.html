@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HireHub</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+body{background:#0f1226;color:#e8eaff;min-height:100vh}
+#bg{position:fixed;inset:0;z-index:-1}
+.navbar,.card{background:rgba(27,31,62,.85)!important;backdrop-filter:blur(8px)}
+.card{color:#e8eaff;border:1px solid #343a70;border-radius:16px;animation:up .6s both;transition:.25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 30px #0008}
+.table{--bs-table-bg:transparent;--bs-table-color:#e8eaff}
+.btn-primary{background:linear-gradient(90deg,#6366f1,#a855f7);border:0}
+@keyframes up{from{opacity:0;transform:translateY(25px)}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top"><div class="container">
+  <a class="navbar-brand fw-bold" href="/">HireHub</a>
+  <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#n"><span class="navbar-toggler-icon"></span></button>
+  <div class="collapse navbar-collapse" id="n"><div class="navbar-nav ms-auto">
+    <a class="nav-link" href="/">Home</a><a class="nav-link" href="/jobs">Jobs</a>
+    {% if session.uid %}
+      <a class="nav-link" href="/dashboard">Dashboard</a><a class="nav-link" href="/profile">Profile</a>
+      {% if session.type == 'Employer' %}<a class="nav-link" href="/add">Post Job</a>{% endif %}
+      <a class="nav-link" href="/logout">Logout ({{ session.name }})</a>
+    {% else %}
+      <a class="nav-link" href="/login">Login</a><a class="nav-link" href="/register">Register</a>
+    {% endif %}
+  </div></div>
+</div></nav>
+<main class="container py-4">
+  {% for m in get_flashed_messages() %}<div class="alert alert-info">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if (window.THREE) {
+  const r = new THREE.WebGLRenderer({canvas: document.getElementById('bg'), alpha: true, antialias: true});
+  const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(60, 1, .1, 100); c.position.z = 8;
+  const pts = new THREE.BufferGeometry();
+  pts.setAttribute('position', new THREE.Float32BufferAttribute(Array.from({length: 2400}, () => (Math.random() - .5) * 25), 3));
+  const stars = new THREE.Points(pts, new THREE.PointsMaterial({color: 0x8b90ff, size: .04}));
+  const globe = new THREE.Mesh(new THREE.IcosahedronGeometry(2.5, 1), new THREE.MeshBasicMaterial({color: 0x6d5dfc, wireframe: true, transparent: true, opacity: .25}));
+  globe.position.x = 3; s.add(stars, globe);
+  const size = () => { r.setSize(innerWidth, innerHeight); c.aspect = innerWidth / innerHeight; c.updateProjectionMatrix(); };
+  addEventListener('resize', size); size();
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (function loop() {
+    stars.rotation.y += .0006; globe.rotation.x += .002; globe.rotation.y += .003;
+    r.render(s, c); if (!still) requestAnimationFrame(loop);
+  })();
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

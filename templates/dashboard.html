@@ -1,0 +1,46 @@
+{% extends "index.html" %}{% block content %}
+<h2>{{ session.type }} dashboard</h2>
+<div class="row g-3 mb-4">
+  <div class="col-md-8"><div class="card p-3"><h6>{{ 'Applicants per job' if emp else 'Open jobs by category' }}</h6><canvas id="bar"></canvas></div></div>
+  <div class="col-md-4"><div class="card p-3"><h6>Application status</h6><canvas id="pie"></canvas></div></div>
+</div>
+
+{% if emp %}
+<div class="card p-3 mb-4 table-responsive"><h5>My jobs</h5><table class="table align-middle">
+  {% for j in jobs %}<tr><td>{{ j.title }}</td><td>{{ j.status }}</td><td>{{ j.total }} applicants</td>
+    <td><a class="btn btn-sm btn-outline-light" href="/add/{{ j.id }}">Edit</a></td>
+    <td><form method="post" action="/status/{{ j.id }}">{{ token() }}<button class="btn btn-sm btn-warning">{{ 'Close' if j.status == 'Open' else 'Reopen' }}</button></form></td></tr>
+  {% endfor %}</table></div>
+{% endif %}
+
+<h5>{{ 'Candidates' if emp else 'My applications' }}</h5>
+{% for a in apps %}
+<div class="card p-3 mb-3">
+  <b>{{ a.title }}{% if emp %}: {{ a.name }} ({{ a.email }}){% endif %}</b>
+  <span>Status: {{ a.status }}</span>
+  {% if emp %}<small>{{ a.headline }} | {{ a.skills }}</small>
+  <form method="post" action="/decide/{{ a.id }}" class="row g-2 mt-1">{{ token() }}
+    <div class="col-md-2"><select class="form-select" name="status">
+      {% for s in ['Shortlisted', 'Selected', 'Rejected'] %}<option {{ 'selected' if a.status == s }}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><input class="form-control" type="date" name="idate" value="{{ a.idate or '' }}"></div>
+    <div class="col-md-2"><input class="form-control" type="time" name="itime" value="{{ a.itime or '' }}"></div>
+    <div class="col-md-3"><input class="form-control" name="venue" placeholder="Venue" value="{{ a.venue or '' }}"></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100">Update</button></div>
+  </form>{% endif %}
+  {% if a.status == 'Selected' %}<a class="btn btn-success btn-sm mt-2 align-self-start" href="/letter/{{ a.id }}">Download interview PDF</a>{% endif %}
+</div>
+{% else %}<p>No applications yet.</p>{% endfor %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const bars = {{ bars|tojson }}, pie = {{ pie|tojson }};
+Chart.defaults.color = '#e8eaff';
+new Chart(document.getElementById('bar'), {type: 'bar',
+  data: {labels: bars.map(b => b[0]), datasets: [{label: 'Count', data: bars.map(b => b[1]), backgroundColor: '#818cf8'}]},
+  options: {scales: {y: {beginAtZero: true, ticks: {precision: 0}}}}});
+new Chart(document.getElementById('pie'), {type: 'doughnut',
+  data: {labels: Object.keys(pie), datasets: [{data: Object.values(pie), backgroundColor: ['#60a5fa', '#fbbf24', '#34d399', '#f87171']}]}});
+</script>
+{% endblock %}

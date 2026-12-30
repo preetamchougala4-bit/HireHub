@@ -1,0 +1,38 @@
+{% extends "index.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-5">
+    <form method="post" class="card p-4 shadow-lg">
+      {{ token() }}
+      <h3 class="text-center mb-1">Create your account</h3>
+      <p class="text-center mb-4">Join as a job seeker or an employer</p>
+
+      <label class="form-label" for="name">Name</label>
+      <input class="form-control mb-3" id="name" name="name"
+             placeholder="Full name or company name"
+             value="{{ request.form.name }}" required>
+
+      <label class="form-label" for="type">Type of user</label>
+      <select class="form-select mb-3" id="type" name="type">
+        {% for t in ['Job Seeker', 'Employer'] %}
+        <option {{ 'selected' if request.form.type == t }}>{{ t }}</option>
+        {% endfor %}
+      </select>
+
+      <label class="form-label" for="email">Email</label>
+      <input class="form-control mb-3" id="email" type="email" name="email"
+             placeholder="you@example.com"
+             value="{{ request.form.email }}" required>
+
+      <label class="form-label" for="password">Password</label>
+      <input class="form-control mb-4" id="password" type="password" name="password"
+             placeholder="At least 6 characters" minlength="6" required>
+
+      <button class="btn btn-primary w-100" type="submit">Register</button>
+      <p class="text-center mt-3 mb-0">
+        Already registered? <a href="{{ url_for('login') }}">Log in</a>
+      </p>
+    </form>
+  </div>
+</div>
+{% endblock %}

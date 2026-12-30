@@ -1,0 +1,25 @@
+{% extends "index.html" %}{% block content %}
+{% if job %}
+<div class="card p-4">
+  <h2>{{ job.title }}</h2>
+  <p>{{ job.company }} · {{ job.location }} · {{ job.salary }} · {{ job.category }}</p>
+  <p>{{ job.description }}</p>
+  <p><span class="badge bg-{{ 'success' if job.status == 'Open' else 'secondary' }}">{{ job.status }}</span></p>
+  {% if applied %}<b>You have applied.</b>
+  {% elif job.status == 'Open' and session.type == 'Job Seeker' %}
+    <form method="post" action="/apply/{{ job.id }}">{{ token() }}<button class="btn btn-primary">Apply now</button></form>
+  {% elif not session.uid %}<a href="/login">Log in to apply</a>{% endif %}
+</div>
+{% else %}
+<form class="row g-2 mb-4">
+  <div class="col-md-6"><input class="form-control" name="s" placeholder="Title, category or company" value="{{ request.args.s }}"></div>
+  <div class="col-md-4"><input class="form-control" name="loc" placeholder="Location" value="{{ request.args.loc }}"></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Search</button></div>
+</form>
+<div class="row g-3">{% for j in jobs %}
+  <div class="col-md-4"><div class="card p-3 h-100"><h5>{{ j.title }}</h5>
+    <p>{{ j.company }}<br>{{ j.location }} · {{ j.salary }}<br>Status: {{ j.status }}</p>
+    <a class="btn btn-primary mt-auto" href="/jobs/{{ j.id }}">Details</a></div></div>
+{% else %}<p>No jobs found.</p>{% endfor %}</div>
+{% endif %}
+{% endblock %}

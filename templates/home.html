@@ -1,0 +1,19 @@
+{% extends "index.html" %}{% block content %}
+<section class="py-5">
+  <h1 class="display-4 fw-bold">Find work.<br>Hire talent.</h1>
+  <p class="lead">One place for job seekers and employers.</p>
+  <a class="btn btn-primary btn-lg" href="/jobs">Browse jobs</a>
+  <a class="btn btn-outline-light btn-lg" href="/register">Join now</a>
+</section>
+<div class="row g-3 text-center mb-4">
+  {% for label, n in [('Open jobs', stats.jobs), ('Employers', stats.employers), ('Job seekers', stats.seekers)] %}
+  <div class="col-4"><div class="card p-3"><h2>{{ n }}</h2>{{ label }}</div></div>
+  {% endfor %}
+</div>
+<h3>Latest openings</h3>
+<div class="row g-3">{% for j in jobs %}
+  <div class="col-md-4"><div class="card p-3 h-100"><h5>{{ j.title }}</h5>
+    <p>{{ j.company }} · {{ j.location }}</p>
+    <a class="btn btn-primary mt-auto" href="/jobs/{{ j.id }}">View</a></div></div>
+{% endfor %}</div>
+{% endblock %}
